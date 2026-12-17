@@ -1,0 +1,76 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/drivesky-core",
+    "crates/drivesky-dsl",
+    "crates/drivesky-safety",
+    "crates/drivesky-os",
+    "crates/drivesky-providers",
+    "crates/drivesky-mcp",
+    "crates/drivesky-voice",
+    "crates/drivesky-brain",
+    "crates/drivesky-app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+drivesky-core = { path = "crates/drivesky-core" }
+drivesky-dsl = { path = "crates/drivesky-dsl" }
+drivesky-safety = { path = "crates/drivesky-safety" }
+drivesky-os = { path = "crates/drivesky-os" }
+drivesky-providers = { path = "crates/drivesky-providers" }
+drivesky-mcp = { path = "crates/drivesky-mcp" }
+drivesky-voice = { path = "crates/drivesky-voice" }
+drivesky-brain = { path = "crates/drivesky-brain" }
+
+anyhow = "1.0"
+thiserror = "2.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+tokio = { version = "1.44", features = ["rt-multi-thread", "macros", "sync", "time", "io-util", "io-std", "net", "process", "fs"] }
+futures-util = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "multipart", "rustls-tls", "charset", "http2"] }
+base64 = "0.22"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1.16", features = ["v4", "serde"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+regex = "1.11"
+fancy-regex = "0.14"
+unicode-normalization = "0.1"
+hmac = "0.12"
+sha2 = "0.10"
+hex = "0.4"
+rand = "0.8"
+dirs = "6.0"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+sysinfo = "0.33"
+clap = { version = "4.5", features = ["derive"] }
+cpal = "0.15"
+hound = "3.5"
+eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
+egui = "0.31"
+arboard = "3.4"
+open = "5.3"
+url = "2.5"
+parking_lot = "0.12"
+
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.test]
+debug = 0
+incremental = false
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"

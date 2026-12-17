@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>DriveSky</string>
+    <key>CFBundleDisplayName</key>
+    <string>DriveSky</string>
+    <key>CFBundleIdentifier</key>
+    <string>io.github.leoridwan.drivesky</string>
+    <key>CFBundleVersion</key>
+    <string>0.1.0</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.1.0</string>
+    <key>CFBundleExecutable</key>
+    <string>drivesky</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>DriveSky uses your microphone only when voice input is active to transcribe commands in English or Bangla.</string>
+    <key>NSScreenCaptureUsageDescription</key>
+    <string>DriveSky captures your screen or selected app window so the AI assistant can see and guide or automate tasks.</string>
+</dict>
+</plist>

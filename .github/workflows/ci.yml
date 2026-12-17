@@ -1,0 +1,67 @@
+name: DriveSky CI & Release Packages
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test-windows:
+    name: Windows (x64 MSVC) — Build, Test, Clippy & MSI
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - name: Run workspace unit & regression tests
+        run: cargo test --workspace --no-fail-fast
+      - name: Run Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Build portable Windows package
+        shell: pwsh
+        run: .\packaging\windows\build-portable.ps1 -Version "0.1.0" -Target "x86_64-pc-windows-msvc"
+      - name: Build WiX v5 MSI installer
+        shell: pwsh
+        run: .\packaging\windows\build-msi.ps1 -Version "0.1.0" -Target "x86_64-pc-windows-msvc"
+      - name: Verify MSI silent install & uninstall
+        shell: pwsh
+        run: .\packaging\windows\check-msi.ps1 -MsiPath ".\dist\windows\DriveSky-0.1.0-x64.msi"
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: drivesky-windows-x64
+          path: |
+            dist/windows/DriveSky-*-x64.msi
+            dist/windows/SHA256SUMS.txt
+            dist/portable/DriveSky-*-windows-x64-portable.zip
+
+  test-macos:
+    name: macOS (Apple Silicon) — Build, Test & DMG
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Run workspace tests
+        run: cargo test --workspace --no-fail-fast
+      - name: Build macOS Apple Silicon DMG
+        run: bash packaging/macos/build-dmg.sh 0.1.0 aarch64-apple-darwin
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: drivesky-macos-arm64
+          path: |
+            dist/macos/DriveSky-*-macos-arm64.dmg
+            dist/macos/SHA256SUMS.txt

@@ -1,0 +1,37 @@
+﻿[package]
+name = "drivesky-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "DriveSky native cross-platform desktop AI assistant (GUI + CLI + MCP)"
+
+[[bin]]
+name = "drivesky"
+path = "src/main.rs"
+
+[dependencies]
+drivesky-core.workspace = true
+drivesky-dsl.workspace = true
+drivesky-safety.workspace = true
+drivesky-os.workspace = true
+drivesky-providers.workspace = true
+drivesky-mcp.workspace = true
+drivesky-voice.workspace = true
+drivesky-brain.workspace = true
+
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+clap.workspace = true
+eframe.workspace = true
+egui.workspace = true
+sysinfo.workspace = true
+parking_lot.workspace = true
+rand.workspace = true
+hex.workspace = true
+arboard.workspace = true

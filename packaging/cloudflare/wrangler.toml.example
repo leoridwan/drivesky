@@ -1,0 +1,9 @@
+# Example Cloudflare Worker config for DriveSky release-manifest & docs edge service.
+# Copy to wrangler.toml and deploy ONLY after explicit user permission ("Deploy").
+name = "drivesky-releases"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+LATEST_VERSION = "0.1.0"
+GITHUB_REPO = "leoridwan/drivesky"
