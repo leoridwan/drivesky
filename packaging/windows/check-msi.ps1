@@ -8,12 +8,14 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$MsiFullPath = (Resolve-Path $MsiPath).Path
 $InstallLog = Join-Path $env:TEMP "drivesky-msi-install.log"
 $UninstallLog = Join-Path $env:TEMP "drivesky-msi-uninstall.log"
 
-Write-Host "Installing $MsiPath silently..."
-$proc = Start-Process msiexec.exe -ArgumentList "/i `"$MsiPath`" /qn /norestart /l*v `"$InstallLog`"" -Wait -PassThru
+Write-Host "Installing $MsiFullPath silently..."
+$proc = Start-Process msiexec.exe -ArgumentList "/i `"$MsiFullPath`" /qn /norestart /l*v `"$InstallLog`"" -Wait -PassThru
 if ($proc.ExitCode -notin @(0, 3010, 1641)) {
+    if (Test-Path $InstallLog) { Get-Content $InstallLog -Tail 40 | Write-Host }
     throw "MSI install failed with exit code $($proc.ExitCode)"
 }
 
@@ -26,9 +28,10 @@ Write-Host "Installed binary version: $VersionOut"
 $StartMenuLnk = "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\DriveSky.lnk"
 if (-not (Test-Path $StartMenuLnk)) { throw "Start menu shortcut missing: $StartMenuLnk" }
 
-Write-Host "Uninstalling $MsiPath silently..."
-$uproc = Start-Process msiexec.exe -ArgumentList "/x `"$MsiPath`" /qn /norestart /l*v `"$UninstallLog`"" -Wait -PassThru
+Write-Host "Uninstalling $MsiFullPath silently..."
+$uproc = Start-Process msiexec.exe -ArgumentList "/x `"$MsiFullPath`" /qn /norestart /l*v `"$UninstallLog`"" -Wait -PassThru
 if ($uproc.ExitCode -notin @(0, 3010, 1641)) {
+    if (Test-Path $UninstallLog) { Get-Content $UninstallLog -Tail 40 | Write-Host }
     throw "MSI uninstall failed with exit code $($uproc.ExitCode)"
 }
 
