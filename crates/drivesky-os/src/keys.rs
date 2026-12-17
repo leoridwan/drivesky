@@ -160,26 +160,22 @@ pub fn virtual_key(name: &str) -> Option<u16> {
     }
 
     // Function keys F1..F24
-    if let Some(rest) = lower.strip_prefix('f') {
-        if let Ok(n) = rest.parse::<u16>() {
-            if (1..=24).contains(&n) {
+    if let Some(rest) = lower.strip_prefix('f')
+        && let Ok(n) = rest.parse::<u16>()
+            && (1..=24).contains(&n) {
                 return Some(VK_F1 + (n - 1));
             }
-        }
-    }
 
     // Numpad 0..9
     if let Some(rest) = lower
         .strip_prefix("numpad")
         .or_else(|| lower.strip_prefix("num"))
-    {
-        if rest.len() == 1 {
+        && rest.len() == 1 {
             let b = rest.as_bytes()[0];
             if b.is_ascii_digit() {
                 return Some(VK_NUMPAD0 + (b - b'0') as u16);
             }
         }
-    }
 
     match lower.as_str() {
         // Modifiers

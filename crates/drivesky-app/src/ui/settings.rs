@@ -840,11 +840,10 @@ fn show_mcp(
             if ui.button("Generate 64-char Bearer Token").clicked() {
                 view.generated_mcp_token = ctrl.generate_mcp_bearer_token();
             }
-            if let Some(ref tok) = view.generated_mcp_token {
-                if ui.button("Copy Token").clicked() {
+            if let Some(ref tok) = view.generated_mcp_token
+                && ui.button("Copy Token").clicked() {
                     ctrl.copy_to_clipboard(tok);
                 }
-            }
         });
 
         let snippet = format!(

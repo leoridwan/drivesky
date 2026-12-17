@@ -277,8 +277,8 @@ fn render_step_practice_dry_run(
         view.practiced_dry_run = true;
     }
 
-    if let Some(ref task) = ctrl.active_task {
-        if view.practiced_dry_run {
+    if let Some(ref task) = ctrl.active_task
+        && view.practiced_dry_run {
             ui.add_space(8.0);
             callout_frame(p.accent_soft, p.accent).show(ui, |ui| {
                 ui.label(RichText::new(format!("Dry-run result: {}", task.title)).strong());
@@ -287,5 +287,4 @@ fn render_step_practice_dry_run(
                 }
             });
         }
-    }
 }

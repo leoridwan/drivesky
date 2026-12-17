@@ -577,8 +577,8 @@ impl SafetyGate {
         dialog: Option<&str>,
     ) -> Option<SafetyVerdict> {
         // 1. Direct target name risk check (always checked first, e.g. "Cancel subscription" is risky).
-        if let Some(name) = target_name {
-            if is_risky(name) {
+        if let Some(name) = target_name
+            && is_risky(name) {
                 let score = 0.95;
                 if score >= self.config.risk_threshold {
                     return Some(self.finalize_confirm(
@@ -588,16 +588,14 @@ impl SafetyGate {
                     ));
                 }
             }
-        }
 
         // 2. Risky dialog context check with BACKS_OUT exemption (`Cancel`, `No`, `Close`, `Don't`).
-        if let Some(dlg) = dialog {
-            if is_risky(dlg) {
-                if let Some(name) = target_name {
-                    if is_backs_out(name) {
+        if let Some(dlg) = dialog
+            && is_risky(dlg) {
+                if let Some(name) = target_name
+                    && is_backs_out(name) {
                         return None;
                     }
-                }
                 let score = 0.9;
                 if score >= self.config.risk_threshold {
                     return Some(self.finalize_confirm(
@@ -607,7 +605,6 @@ impl SafetyGate {
                     ));
                 }
             }
-        }
 
         None
     }
@@ -832,13 +829,12 @@ impl SafetyGate {
                 }
 
                 // Layer 3: Focus-activating keys (Return / Space) on a risky element or dialog.
-                if norm_keys.contains("return") || norm_keys.contains("space") {
-                    if let Some(verdict) =
+                if (norm_keys.contains("return") || norm_keys.contains("space"))
+                    && let Some(verdict) =
                         self.check_target_and_dialog(target_name.as_deref(), dialog.as_deref())
                     {
                         return verdict;
                     }
-                }
 
                 SafetyVerdict::Allow
             }
@@ -1031,8 +1027,10 @@ mod tests {
 
     #[test]
     fn close_combos_and_deny_survive_confirmations_off() {
-        let mut cfg = SafetyConfig::default();
-        cfg.confirmations_enabled = false;
+        let cfg = SafetyConfig {
+            confirmations_enabled: false,
+            ..Default::default()
+        };
         let mut gate = SafetyGate::new(cfg);
 
         // Close combos STILL confirm even with confirmations_enabled == false

@@ -187,11 +187,10 @@ impl InputArbiter {
                 }
 
                 if is_escape {
-                    if let Some(prev) = self.last_escape_ms {
-                        if ts_ms >= prev && ts_ms - prev <= self.escape_window_ms {
+                    if let Some(prev) = self.last_escape_ms
+                        && ts_ms >= prev && ts_ms - prev <= self.escape_window_ms {
                             return self.trigger_kill("Double Escape pressed within 1000ms");
                         }
-                    }
                     self.last_escape_ms = Some(ts_ms);
                     if self.interrupts_on_user_input() {
                         return ArbiterDecision::Interrupt {

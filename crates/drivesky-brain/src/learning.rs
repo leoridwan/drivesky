@@ -502,12 +502,12 @@ impl LearningEngine {
             .mistakes
             .iter()
             .filter(|m| {
-                active_app.map_or(true, |app| {
+                active_app.is_none_or(|app| {
                     m.app_or_scope.eq_ignore_ascii_case(app) || m.app_or_scope == "general"
                 })
             })
             .collect();
-        matching_mistakes.sort_by(|a, b| b.occurrences.cmp(&a.occurrences));
+        matching_mistakes.sort_by_key(|a| std::cmp::Reverse(a.occurrences));
         for m in matching_mistakes.into_iter().take(5) {
             lines.push(format!(
                 "- Avoid ({}, seen {}x): {}",

@@ -241,13 +241,12 @@ impl SelfDevPipeline {
         proposal_id: Uuid,
     ) -> Result<VerificationReport> {
         // Ensure we are NOT modifying production main/master!
-        if let Ok(branch) = git_output(repo_dir, &["rev-parse", "--abbrev-ref", "HEAD"]) {
-            if branch == "main" || branch == "master" {
+        if let Ok(branch) = git_output(repo_dir, &["rev-parse", "--abbrev-ref", "HEAD"])
+            && (branch == "main" || branch == "master") {
                 bail!(
                     "Verification refused on protected branch '{branch}'. Switch to an isolated selfdev/ branch first."
                 );
             }
-        }
 
         let test_out = Command::new("cargo")
             .args(["test", "--workspace"])
@@ -362,14 +361,13 @@ impl SelfDevPipeline {
             .find(|p| p.id == proposal_id)
             .ok_or_else(|| anyhow::anyhow!("Self-dev proposal {proposal_id} not found"))?;
 
-        if let Some(ref perf) = prop.perf_comparison {
-            if perf.regression_detected {
+        if let Some(ref perf) = prop.perf_comparison
+            && perf.regression_detected {
                 bail!(
                     "BLOCKED: Performance/pass-rate regression detected ({}); resolve regression before applying.",
                     perf.summary
                 );
             }
-        }
 
         prop.status = SelfDevStatus::ApprovedByUser;
         let record = VersionRecord {
@@ -441,11 +439,9 @@ impl SelfDevPipeline {
             .iter()
             .find(|v| v.commit_hash == target)
             .and_then(|v| v.proposal_id)
-        {
-            if let Some(prop) = guard.proposals.iter_mut().find(|p| p.id == matching_prop_id) {
+            && let Some(prop) = guard.proposals.iter_mut().find(|p| p.id == matching_prop_id) {
                 prop.status = SelfDevStatus::RolledBack;
             }
-        }
 
         let rollback_rec = VersionRecord {
             id: Uuid::new_v4(),

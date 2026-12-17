@@ -79,6 +79,7 @@ struct HttpTransport {
     session_id: Option<String>,
 }
 
+#[allow(clippy::large_enum_variant)]
 enum ClientTransport {
     Stdio(AsyncMutex<StdioTransport>),
     Http(AsyncMutex<HttpTransport>),
@@ -371,11 +372,9 @@ async fn send_http_rpc(
         .headers()
         .get("mcp-session-id")
         .and_then(|v| v.to_str().ok())
-    {
-        if !sid.trim().is_empty() {
+        && !sid.trim().is_empty() {
             guard.session_id = Some(sid.trim().to_string());
         }
-    }
 
     let status = resp.status();
     let body = resp
@@ -425,11 +424,9 @@ async fn send_http_notification(
         .headers()
         .get("mcp-session-id")
         .and_then(|v| v.to_str().ok())
-    {
-        if !sid.trim().is_empty() {
+        && !sid.trim().is_empty() {
             guard.session_id = Some(sid.trim().to_string());
         }
-    }
     Ok(())
 }
 
@@ -544,15 +541,14 @@ impl ExternalMcpManager {
             .ok_or_else(|| anyhow::anyhow!("External MCP server '{server}' is not connected"))?;
 
         // Re-check Local-Only guard before every HTTP call in case user toggled Local-Only at runtime.
-        if self.local_only.load(Ordering::Relaxed) {
-            if let McpTransportConfig::StreamableHttp { url, .. } = &client.config().transport {
+        if self.local_only.load(Ordering::Relaxed)
+            && let McpTransportConfig::StreamableHttp { url, .. } = &client.config().transport {
                 DriveSkyConfig::validate_endpoint_url(
                     url,
                     self.allow_insecure_remote_http.load(Ordering::Relaxed),
                     true,
                 )?;
             }
-        }
 
         let args_preview = serde_json::to_string(&args).unwrap_or_default();
         let action = SafetyAction::McpTool {
@@ -603,15 +599,14 @@ impl ExternalMcpManager {
             .cloned()
             .ok_or_else(|| anyhow::anyhow!("External MCP server '{server}' is not connected"))?;
 
-        if self.local_only.load(Ordering::Relaxed) {
-            if let McpTransportConfig::StreamableHttp { url, .. } = &client.config().transport {
+        if self.local_only.load(Ordering::Relaxed)
+            && let McpTransportConfig::StreamableHttp { url, .. } = &client.config().transport {
                 DriveSkyConfig::validate_endpoint_url(
                     url,
                     self.allow_insecure_remote_http.load(Ordering::Relaxed),
                     true,
                 )?;
             }
-        }
 
         let args_preview = serde_json::to_string(&args).unwrap_or_default();
         let action = SafetyAction::McpTool {

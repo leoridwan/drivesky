@@ -84,14 +84,13 @@ impl DriveSkyGuiApp {
 
         if esc_pressed {
             let now = Instant::now();
-            if let Some(prev) = self.last_escape_press {
-                if now.duration_since(prev) <= Duration::from_millis(1000) {
+            if let Some(prev) = self.last_escape_press
+                && now.duration_since(prev) <= Duration::from_millis(1000) {
                     self.last_escape_press = None;
                     self.ctrl
                         .trigger_emergency_stop("Double Escape pressed in DriveSky window");
                     return;
                 }
-            }
             self.last_escape_press = Some(now);
 
             if self.ctrl.pending_confirm.is_some() {

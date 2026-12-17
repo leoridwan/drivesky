@@ -86,10 +86,7 @@ fn compile_fancy(pattern: &str) -> FancyRegex {
 /// Fail-closed `fancy-regex` matcher: returns `true` (deny) if the pattern matches
 /// OR if the regex engine errors (e.g. hits `BACKTRACK_LIMIT`).
 pub fn fancy_is_match_fail_closed(re: &FancyRegex, text: &str) -> bool {
-    match re.is_match(text) {
-        Ok(matched) => matched,
-        Err(_) => true,
-    }
+    re.is_match(text).unwrap_or(true)
 }
 
 // ---------------------------------------------------------------------------
@@ -116,8 +113,8 @@ pub fn join_continuations(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut chars = text.chars().peekable();
     while let Some(ch) = chars.next() {
-        if ch == '\\' {
-            if let Some(&next) = chars.peek() {
+        if ch == '\\'
+            && let Some(&next) = chars.peek() {
                 if next == '\r' {
                     chars.next();
                     if chars.peek() == Some(&'\n') {
@@ -129,7 +126,6 @@ pub fn join_continuations(text: &str) -> String {
                     continue;
                 }
             }
-        }
         out.push(ch);
     }
     out
@@ -147,13 +143,12 @@ fn decode_ansi_c(text: &str) -> String {
     let mut i = 0;
 
     while i < len {
-        if bytes[i] == b'$' && i + 1 < len && bytes[i + 1] == b'\'' {
-            if let Some((decoded, next_idx)) = parse_ansi_c_literal(text, i + 2) {
+        if bytes[i] == b'$' && i + 1 < len && bytes[i + 1] == b'\''
+            && let Some((decoded, next_idx)) = parse_ansi_c_literal(text, i + 2) {
                 out.push_str(&decoded);
                 i = next_idx;
                 continue;
             }
-        }
         let ch = text[i..].chars().next().unwrap();
         out.push(ch);
         i += ch.len_utf8();
@@ -250,13 +245,11 @@ fn strip_backslash_before_alnum(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut chars = text.chars().peekable();
     while let Some(ch) = chars.next() {
-        if ch == '\\' {
-            if let Some(&next) = chars.peek() {
-                if next.is_ascii_alphanumeric() {
+        if ch == '\\'
+            && let Some(&next) = chars.peek()
+                && next.is_ascii_alphanumeric() {
                     continue;
                 }
-            }
-        }
         out.push(ch);
     }
     out
@@ -884,11 +877,10 @@ pub fn check_deny_for_platform(
     if let Some(m) = check_windows_rules(text, include_win_short) {
         return Some(m);
     }
-    if joined != text {
-        if let Some(m) = check_windows_rules(joined.as_str(), include_win_short) {
+    if joined != text
+        && let Some(m) = check_windows_rules(joined.as_str(), include_win_short) {
             return Some(m);
         }
-    }
     // Check normalized text for Windows/PowerShell too, while avoiding false matches from
     // stripped backslashes in paths by running only if quotes/IFS/ANSI-C were present.
     if normalized != text
@@ -898,11 +890,9 @@ pub fn check_deny_for_platform(
             || text.contains("$'")
             || text.contains('\'')
             || text.contains('"'))
-    {
-        if let Some(m) = check_windows_rules(&normalized, include_win_short) {
+        && let Some(m) = check_windows_rules(&normalized, include_win_short) {
             return Some(m);
         }
-    }
 
     // 3. Self-spawning agent with safety checks disabled -> Hard Deny (Freefall #298 / #1028).
     if check_agent_spawn(text) == AgentSpawnVerdict::Deny {

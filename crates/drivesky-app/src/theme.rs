@@ -13,7 +13,9 @@ use egui::{
 /// Ordered candidate system paths for native Bengali (`বাংলা`) TrueType/OpenType fonts.
 pub const BENGALI_FONT_CANDIDATES: &[&str] = &[
     r"C:\Windows\Fonts\Nirmala.ttf",
+    r"C:\Windows\Fonts\Nirmala.ttc",
     r"C:\Windows\Fonts\NirmalaS.ttf",
+    r"C:\Windows\Fonts\NirmalaB.ttf",
     r"C:\Windows\Fonts\vrinda.ttf",
     "/System/Library/Fonts/KohinoorBangla.ttc",
     "/System/Library/Fonts/Supplemental/Bangla MN.ttc",
@@ -380,20 +382,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn font_loader_installs_without_panicking_and_finds_windows_nirmala() {
+    fn font_loader_installs_without_panicking_and_matches_system_font_presence() {
         let ctx = egui::Context::default();
         let loaded = install_fonts(&ctx);
-        #[cfg(windows)]
-        {
-            assert!(
-                find_bengali_font_path().is_some(),
-                "Expected Windows system Bengali font (Nirmala.ttf) to be discoverable"
-            );
-            assert!(loaded, "Expected Bengali font to load into egui FontDefinitions on Windows");
-        }
-        #[cfg(not(windows))]
-        {
-            let _ = loaded;
-        }
+        let found = find_bengali_font_path().is_some();
+        assert_eq!(
+            loaded, found,
+            "install_fonts() must load whenever a system Bengali font is present and degrade gracefully when absent (e.g., headless Windows Server CI)"
+        );
     }
 }

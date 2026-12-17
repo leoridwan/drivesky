@@ -669,13 +669,12 @@ impl WindowsBackend {
                     "PrivateApp '{app_name}' (pid={expected_pid}) process is no longer alive (fail-closed)."
                 )
             })?;
-            if let Some(expected_st) = start_time {
-                if live.start_time != expected_st || candidate.process_start_time != expected_st {
+            if let Some(expected_st) = start_time
+                && (live.start_time != expected_st || candidate.process_start_time != expected_st) {
                     bail!(
                         "PrivateApp '{app_name}' PID {expected_pid} start_time mismatch (PID recycled; fail-closed)."
                     );
                 }
-            }
             if is_windows_terminal(&candidate) {
                 bail!("Windows Terminal cannot be targeted in Private App mode.");
             }
@@ -1054,7 +1053,6 @@ impl OsBackend for WindowsBackend {
         })
     }
 
-    #[allow(non_upper_case_globals)]
     #[allow(non_upper_case_globals)]
     fn query_ax_elements(&self, scope: &CaptureScope) -> Result<Vec<AxElement>> {
         init_windows_dpi_and_com();
@@ -1547,11 +1545,10 @@ impl OsBackend for WindowsBackend {
                     }
                 };
                 let edit_hwnd = find_child_edit_hwnd(hwnd).unwrap_or(hwnd);
-                if let Some(pid) = expected_pid {
-                    if !is_process_alive(pid) {
+                if let Some(pid) = expected_pid
+                    && !is_process_alive(pid) {
                         bail!("Target process pid={pid} exited before background typing");
                     }
-                }
                 post_background_text(edit_hwnd, text)?;
                 Ok(format!(
                     "Background typed {} chars via WM_CHAR",
@@ -1846,12 +1843,11 @@ unsafe extern "system" fn window_enum_proc(hwnd: HWND, lparam: LPARAM) -> BOOL {
         .eq_ignore_ascii_case("ApplicationFrameHost.exe")
     {
         is_uwp = true;
-        if let Some(child_pid) = find_uwp_core_window_pid(hwnd, pid) {
-            if let Some(real_id) = query_process_identity(child_pid) {
+        if let Some(child_pid) = find_uwp_core_window_pid(hwnd, pid)
+            && let Some(real_id) = query_process_identity(child_pid) {
                 pid = child_pid;
                 identity = real_id;
             }
-        }
     }
 
     let hmon = unsafe { MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST) };
@@ -2037,13 +2033,10 @@ fn foreground_app_friendly_name() -> Option<String> {
     if id
         .process_name
         .eq_ignore_ascii_case("ApplicationFrameHost.exe")
-    {
-        if let Some(child_pid) = find_uwp_core_window_pid(fg, pid) {
-            if let Some(real) = query_process_identity(child_pid) {
+        && let Some(child_pid) = find_uwp_core_window_pid(fg, pid)
+            && let Some(real) = query_process_identity(child_pid) {
                 id = real;
             }
-        }
-    }
     Some(friendly_app_name(&id.process_name))
 }
 
@@ -2127,7 +2120,7 @@ fn read_bitmap_to_rgb(mem_dc: HDC, bmp: HBITMAP, w: i32, h: i32) -> Result<Vec<u
     }
 
     let mut rgb = Vec::with_capacity(pixel_count * 3);
-    for px in bgra.chunks_exact(4) {
+    for px in bgra.as_chunks::<4>().0 {
         rgb.push(px[2]); // R
         rgb.push(px[1]); // G
         rgb.push(px[0]); // B
@@ -2156,7 +2149,6 @@ fn push_children_reverse(
     }
 }
 
-#[allow(non_upper_case_globals)]
 #[allow(non_upper_case_globals)]
 fn uia_control_type_name(id: UIA_CONTROLTYPE_ID) -> &'static str {
     match id {

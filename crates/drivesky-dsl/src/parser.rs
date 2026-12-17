@@ -70,11 +70,10 @@ impl StreamGuard {
         if delta.is_empty() {
             return String::new();
         }
-        if let Some(id) = chunk_id {
-            if !self.seen_ids.insert(id) {
+        if let Some(id) = chunk_id
+            && !self.seen_ids.insert(id) {
                 return String::new();
             }
-        }
         if self.accumulated.len() >= 8 {
             if delta == self.accumulated {
                 return String::new();
@@ -252,14 +251,13 @@ impl LineParser {
 
         // Capitalized prose guard: DSL verbs are strictly lowercase, so capitalized lines like
         // "Click the Submit button" or "Wait for the window to load." are natural prose, not commands.
-        if let Some(first_ch) = normalized.chars().next() {
-            if first_ch.is_uppercase() {
+        if let Some(first_ch) = normalized.chars().next()
+            && first_ch.is_uppercase() {
                 return vec![ParsedLine::Ignored {
                     raw: raw_line.to_string(),
                     reason: IgnoreReason::CapitalizedProse,
                 }];
             }
-        }
 
         let segments = parse_multi_commands(&normalized);
         if segments.is_empty() {
@@ -871,8 +869,7 @@ fn parse_space_command(verb: &str, rest: &str, after_verb: usize) -> (ParsedLine
             let trimmed_start = skip_ws(rest, pos);
             if trimmed_start < rest.len()
                 && (rest.as_bytes()[trimmed_start] == b'"' || rest.as_bytes()[trimmed_start] == b'\'')
-            {
-                if let Some(tok) = scan_next_token(rest, trimmed_start) {
+                && let Some(tok) = scan_next_token(rest, trimmed_start) {
                     let end = tok.end;
                     let raw = rest[..end].trim().to_string();
                     return match build_command_from_args("type", &[tok]) {
@@ -880,7 +877,6 @@ fn parse_space_command(verb: &str, rest: &str, after_verb: usize) -> (ParsedLine
                         Err(msg) => (ParsedLine::Error { raw, message: msg }, end),
                     };
                 }
-            }
             let boundary = find_next_command_boundary_in_free_text(rest, pos);
             let text = rest[pos..boundary].trim().to_string();
             let raw = rest[..boundary].trim().to_string();
@@ -908,8 +904,7 @@ fn parse_space_command(verb: &str, rest: &str, after_verb: usize) -> (ParsedLine
             let trimmed_start = skip_ws(rest, pos);
             if trimmed_start < rest.len()
                 && (rest.as_bytes()[trimmed_start] == b'"' || rest.as_bytes()[trimmed_start] == b'\'')
-            {
-                if let Some(text_tok) = scan_next_token(rest, trimmed_start) {
+                && let Some(text_tok) = scan_next_token(rest, trimmed_start) {
                     let end = text_tok.end;
                     let raw = rest[..end].trim().to_string();
                     return match build_command_from_args("el_type", &[idx_tok, text_tok]) {
@@ -917,7 +912,6 @@ fn parse_space_command(verb: &str, rest: &str, after_verb: usize) -> (ParsedLine
                         Err(msg) => (ParsedLine::Error { raw, message: msg }, end),
                     };
                 }
-            }
             let boundary = find_next_command_boundary_in_free_text(rest, pos);
             let text = rest[pos..boundary].trim().to_string();
             let raw = rest[..boundary].trim().to_string();
@@ -1092,11 +1086,10 @@ fn parse_i32(tok: &ArgToken, name: &str) -> Result<i32, String> {
     if let Ok(v) = cleaned.parse::<i32>() {
         return Ok(v);
     }
-    if let Ok(f) = cleaned.parse::<f64>() {
-        if f.is_finite() {
+    if let Ok(f) = cleaned.parse::<f64>()
+        && f.is_finite() {
             return Ok(f.round() as i32);
         }
-    }
     Err(format!("invalid integer for {name}: '{}'", tok.value))
 }
 
@@ -1109,13 +1102,11 @@ fn parse_u32(tok: &ArgToken, name: &str) -> Result<u32, String> {
 
 fn parse_u64_ms(tok: &ArgToken) -> Result<u64, String> {
     let lower = tok.value.trim().to_ascii_lowercase();
-    if let Some(secs) = lower.strip_suffix('s').filter(|s| !s.ends_with('m')) {
-        if let Ok(f) = secs.parse::<f64>() {
-            if f.is_finite() && f >= 0.0 {
+    if let Some(secs) = lower.strip_suffix('s').filter(|s| !s.ends_with('m'))
+        && let Ok(f) = secs.parse::<f64>()
+            && f.is_finite() && f >= 0.0 {
                 return Ok((f * 1000.0).round() as u64);
             }
-        }
-    }
     let cleaned = lower.trim_end_matches("ms");
     cleaned
         .parse::<u64>()
@@ -1143,12 +1134,11 @@ fn extract_draw_modifiers(tokens: &[ArgToken]) -> DrawModifiers {
                 mods.color = Some(c.trim_matches('"').to_string());
                 continue;
             }
-            if let Some(w) = lower.strip_prefix("width=") {
-                if let Ok(parsed) = w.parse::<f32>() {
+            if let Some(w) = lower.strip_prefix("width=")
+                && let Ok(parsed) = w.parse::<f32>() {
                     mods.width = Some(parsed.clamp(0.5, 48.0));
                     continue;
                 }
-            }
             if tok.value.starts_with('#') && (tok.value.len() == 4 || tok.value.len() == 7 || tok.value.len() == 9) {
                 mods.color = Some(tok.value.clone());
                 continue;
@@ -1557,18 +1547,17 @@ fn build_command_from_args(verb: &str, args: &[ArgToken]) -> Result<Command, Str
             let mut coords = Vec::new();
             let mut mod_tokens = Vec::new();
             for tok in args {
-                if !tok.quoted {
-                    if let Ok(v) = parse_i32(tok, "coord") {
+                if !tok.quoted
+                    && let Ok(v) = parse_i32(tok, "coord") {
                         coords.push(v);
                         continue;
                     }
-                }
                 mod_tokens.push(tok.clone());
             }
             if coords.len() < 4 || coords.len() % 2 != 0 {
                 return Err(format!("{verb} requires at least 2 (x, y) coordinate pairs"));
             }
-            let points: Vec<(i32, i32)> = coords.chunks_exact(2).map(|c| (c[0], c[1])).collect();
+            let points: Vec<(i32, i32)> = coords.as_chunks::<2>().0.iter().map(|c| (c[0], c[1])).collect();
             let mods = extract_draw_modifiers(&mod_tokens);
             let draw = match verb {
                 "draw_stroke" => DrawCommand::Stroke {

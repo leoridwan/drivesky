@@ -453,8 +453,8 @@ impl DriveSkyEngine {
         }
 
         // 5. Learned Cached Workflow Lookup (Zero cloud LLM calls!)
-        if let Some(wf) = self.learning.lookup_cached_workflow(&request) {
-            if !wf.steps.is_empty() {
+        if let Some(wf) = self.learning.lookup_cached_workflow(&request)
+            && !wf.steps.is_empty() {
                 let mut task = TaskRecord::new(&request, mode, "local:cached-workflow");
                 task.used_cached_workflow = true;
                 let scope = self.effective_capture_scope(cfg);
@@ -489,7 +489,6 @@ impl DriveSkyEngine {
                 self.finalize_and_record(&task, wf.app_context.as_deref());
                 return Ok(task);
             }
-        }
 
         // 6. Full Multi-Turn Streaming Vision + AX Planning Loop
         self.run_streaming_vision_planner(&request, mode, cfg, reply_in_bangla)
@@ -752,8 +751,9 @@ impl DriveSkyEngine {
         cfg: &DriveSkyConfig,
         reply_in_bangla: bool,
     ) -> Result<Option<TaskRecord>> {
+        type InstantPlan = (Vec<Command>, String, Option<(i32, i32)>);
         // Check dedicated Bangladeshi Bengali open-app phrasing first ("আমার কম্পিউটারে Chrome ওপেন করো।").
-        let mut commands_and_summary: Option<(Vec<Command>, String, Option<(i32, i32)>)> =
+        let mut commands_and_summary: Option<InstantPlan> =
             extract_bangla_open_app(request).map(|app| {
                 (
                     vec![Command::Open { target: app.clone() }],
@@ -1141,8 +1141,7 @@ impl DriveSkyEngine {
                 if matches!(cmd, Command::Click { .. } | Command::DoubleClick { .. })
                     && step.status == TaskStatus::Done
                     && mode.allows_mutating_input()
-                {
-                    if let Command::Click { x, y, .. } | Command::DoubleClick { x, y } = cmd {
+                    && let Command::Click { x, y, .. } | Command::DoubleClick { x, y } = cmd {
                         let check_start = Instant::now();
                         if let Ok(after_frame) = self.backend.capture_frame(
                             &scope,
@@ -1170,7 +1169,6 @@ impl DriveSkyEngine {
                             .check_ms
                             .saturating_add(check_start.elapsed().as_millis() as u64);
                     }
-                }
 
                 let step_status = step.status;
                 let step_err = step.error.clone();
@@ -1782,8 +1780,8 @@ impl McpBridge for DriveSkyEngine {
                 seq,
             )?;
 
-            if let Some(app) = frame.active_app.as_deref() {
-                if cfg
+            if let Some(app) = frame.active_app.as_deref()
+                && cfg
                     .privacy
                     .excluded_apps
                     .iter()
@@ -1800,7 +1798,6 @@ impl McpBridge for DriveSkyEngine {
                         hold_reason: Some(format!("Excluded privacy app '{app}' is active.")),
                     });
                 }
-            }
 
             let ax_elements = self.backend.query_ax_elements(&scope).unwrap_or_default();
             Ok(ObservePayload {
@@ -2024,13 +2021,11 @@ fn parse_click_number_command(raw: &str) -> Option<u32> {
     let lower = normalized.to_ascii_lowercase();
 
     for prefix in ["click number ", "click #", "click ", "press number ", "press #"] {
-        if let Some(rest) = lower.strip_prefix(prefix) {
-            if let Ok(n) = rest.trim().parse::<u32>() {
-                if n > 0 {
+        if let Some(rest) = lower.strip_prefix(prefix)
+            && let Ok(n) = rest.trim().parse::<u32>()
+                && n > 0 {
                     return Some(n);
                 }
-            }
-        }
     }
 
     // Bangla phrasing: "২ নম্বর ক্লিক করো" -> normalized to "2 নম্বর ক্লিক করো"
@@ -2042,13 +2037,11 @@ fn parse_click_number_command(raw: &str) -> Option<u32> {
         " number click koro",
         " nombor click koro",
     ] {
-        if let Some(rest) = normalized.strip_suffix(suffix) {
-            if let Ok(n) = rest.trim().parse::<u32>() {
-                if n > 0 {
+        if let Some(rest) = normalized.strip_suffix(suffix)
+            && let Ok(n) = rest.trim().parse::<u32>()
+                && n > 0 {
                     return Some(n);
                 }
-            }
-        }
     }
 
     None

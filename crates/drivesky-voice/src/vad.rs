@@ -354,12 +354,11 @@ impl EarlyTranscriber {
     /// Called on PTT release: returns either the already-valid speculative transcript (zero extra wait!)
     /// or the full audio buffer for final transcription.
     pub fn finish(&mut self) -> Result<String, Vec<i16>> {
-        if let Some((gen_id, text)) = self.speculative_text.take() {
-            if gen_id == self.generation && self.speculative_triggered && !text.trim().is_empty() {
+        if let Some((gen_id, text)) = self.speculative_text.take()
+            && gen_id == self.generation && self.speculative_triggered && !text.trim().is_empty() {
                 self.reset();
                 return Ok(text);
             }
-        }
         let audio = std::mem::take(&mut self.buffer);
         self.reset();
         Err(audio)

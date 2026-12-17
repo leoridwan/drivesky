@@ -172,11 +172,9 @@ pub fn has_negation_guard(utterance: &str) -> bool {
             .ok()
         })
         .as_ref()
-    {
-        if re.is_match(&lower) {
+        && re.is_match(&lower) {
             return true;
         }
-    }
 
     false
 }
@@ -285,11 +283,9 @@ pub fn contains_bangla_or_banglish(text: &str) -> bool {
             .ok()
         })
         .as_ref()
-    {
-        if re.is_match(&lower) {
+        && re.is_match(&lower) {
             return true;
         }
-    }
 
     const BANGLISH_PHRASES: &[&str] = &[
         "jao ",
@@ -462,8 +458,7 @@ fn match_task_and_numbering_commands(normalized: &str) -> Option<InstantMatch> {
         .or_else(|| stripped.strip_prefix("click element "))
         .or_else(|| stripped.strip_prefix("click "))
         .or_else(|| stripped.strip_prefix("select number "))
-    {
-        if let Some(index) = parse_ascii_or_bengali_u32(rest) {
+        && let Some(index) = parse_ascii_or_bengali_u32(rest) {
             return Some(InstantMatch {
                 commands: vec![Command::ElPress { index }],
                 summary: format!("Click numbered element #{index}"),
@@ -471,7 +466,6 @@ fn match_task_and_numbering_commands(normalized: &str) -> Option<InstantMatch> {
                 scroll_delta: None,
             });
         }
-    }
 
     // Bengali / Banglish numbered click suffixes:
     // e.g. "২ নম্বর ক্লিক করো", "2 নম্বর ক্লিক করো", "২ নম্বরে ক্লিক করো", "২ নাম্বার ক্লিক করো", "2 number click koro".
@@ -492,8 +486,8 @@ fn match_task_and_numbering_commands(normalized: &str) -> Option<InstantMatch> {
         " click koro",
     ];
     for &suffix in BN_CLICK_SUFFIXES {
-        if let Some(prefix) = stripped.strip_suffix(suffix) {
-            if let Some(index) = parse_ascii_or_bengali_u32(prefix) {
+        if let Some(prefix) = stripped.strip_suffix(suffix)
+            && let Some(index) = parse_ascii_or_bengali_u32(prefix) {
                 return Some(InstantMatch {
                     commands: vec![Command::ElPress { index }],
                     summary: format!("Click numbered element #{index}"),
@@ -501,7 +495,6 @@ fn match_task_and_numbering_commands(normalized: &str) -> Option<InstantMatch> {
                     scroll_delta: None,
                 });
             }
-        }
     }
 
     None

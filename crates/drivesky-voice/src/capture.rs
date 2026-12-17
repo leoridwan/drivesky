@@ -31,11 +31,10 @@ pub fn list_input_devices() -> Vec<String> {
     };
     let mut names = Vec::new();
     for dev in devices {
-        if let Ok(name) = dev.name() {
-            if !name.trim().is_empty() {
+        if let Ok(name) = dev.name()
+            && !name.trim().is_empty() {
                 names.push(name);
             }
-        }
     }
     names
 }
@@ -294,12 +293,11 @@ fn select_input_device(host: &cpal::Host, preferred: Option<&str>) -> Option<cpa
         let lower = pref.to_ascii_lowercase();
         if let Ok(devices) = host.input_devices() {
             for dev in devices {
-                if let Ok(name) = dev.name() {
-                    if name.eq_ignore_ascii_case(pref) || name.to_ascii_lowercase().contains(&lower)
+                if let Ok(name) = dev.name()
+                    && (name.eq_ignore_ascii_case(pref) || name.to_ascii_lowercase().contains(&lower))
                     {
                         return Some(dev);
                     }
-                }
             }
         }
     }

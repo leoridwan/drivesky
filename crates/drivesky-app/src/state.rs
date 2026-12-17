@@ -439,12 +439,11 @@ impl AppController {
                             .transcribe(&samples, VOICE_SAMPLE_RATE)
                             .await
                             .map_err(|e| e.to_string());
-                        if let Ok(ref t) = res {
-                            if !t.text.is_empty() && is_stop_phrase(&t.text) {
+                        if let Ok(ref t) = res
+                            && !t.text.is_empty() && is_stop_phrase(&t.text) {
                                 eng_clone.emergency_stop("Voice stop word detected");
                                 return;
                             }
-                        }
                         let _ = tx_clone.send(AsyncResult::VoiceTranscript {
                             session_gen: gen_id,
                             result: res,
@@ -893,24 +892,21 @@ impl AppController {
                 }
             }
         }
-        if expired {
-            if let Some(pending) = self.pending_confirm.take() {
+        if expired
+            && let Some(pending) = self.pending_confirm.take() {
                 let _ = self.engine.resolve_confirmation(pending.request.id, false);
                 self.push_toast("Confirmation countdown expired — action cancelled safely.", false);
             }
-        }
 
         // 6. Auto-clear stale toast after 5s and emergency banner after 8s
-        if let Some((_, _, ts)) = &self.toast {
-            if ts.elapsed() > Duration::from_secs(5) {
+        if let Some((_, _, ts)) = &self.toast
+            && ts.elapsed() > Duration::from_secs(5) {
                 self.toast = None;
             }
-        }
-        if let Some((_, ts)) = &self.emergency_stop_banner {
-            if ts.elapsed() > Duration::from_secs(8) {
+        if let Some((_, ts)) = &self.emergency_stop_banner
+            && ts.elapsed() > Duration::from_secs(8) {
                 self.emergency_stop_banner = None;
             }
-        }
 
         // 7. Throttled 1Hz process CPU & RAM refresh via sysinfo (never every frame!)
         if self.last_sys_refresh.elapsed() >= Duration::from_secs(1) {
@@ -992,11 +988,11 @@ impl AppController {
         match res {
             AsyncResult::TaskCompleted(Ok(rec)) => {
                 self.task_running = false;
-                if let Some(ref ans) = rec.answer_text {
-                    if self
+                if let Some(ref ans) = rec.answer_text
+                    && self
                         .last_answer
                         .as_ref()
-                        .map_or(true, |prev| prev.task_id != rec.id)
+                        .is_none_or(|prev| prev.task_id != rec.id)
                     {
                         self.last_answer = Some(AnswerUi {
                             task_id: rec.id,
@@ -1004,7 +1000,6 @@ impl AppController {
                             is_bangla: drivesky_voice::contains_bengali_script(ans),
                         });
                     }
-                }
                 self.active_task = Some(rec);
                 self.metrics = self.engine.learning().metrics();
                 self.numbered_controls = self.engine.numbered_controls();
@@ -1106,13 +1101,11 @@ fn detect_workspace_root() -> PathBuf {
     let mut cur: Option<&Path> = Some(start.as_path());
     while let Some(dir) = cur {
         let cargo = dir.join("Cargo.toml");
-        if cargo.is_file() {
-            if let Ok(text) = std::fs::read_to_string(&cargo) {
-                if text.contains("[workspace]") {
+        if cargo.is_file()
+            && let Ok(text) = std::fs::read_to_string(&cargo)
+                && text.contains("[workspace]") {
                     return dir.to_path_buf();
                 }
-            }
-        }
         cur = dir.parent();
     }
     start

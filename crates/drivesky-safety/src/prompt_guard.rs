@@ -204,9 +204,9 @@ fn scrub_url_credentials(text: &str) -> String {
     TOKEN_RE
         .replace_all(text, |caps: &Captures<'_>| {
             let token = &caps[0];
-            if let Some(scheme_pos) = token.find("://") {
-                if let Some(at_pos) = token.rfind('@') {
-                    if at_pos >= scheme_pos + 3 {
+            if let Some(scheme_pos) = token.find("://")
+                && let Some(at_pos) = token.rfind('@')
+                    && at_pos >= scheme_pos + 3 {
                         return format!(
                             "{}://{}{}",
                             &token[..scheme_pos],
@@ -214,8 +214,6 @@ fn scrub_url_credentials(text: &str) -> String {
                             &token[at_pos..]
                         );
                     }
-                }
-            }
             token.to_string()
         })
         .into_owned()
@@ -248,7 +246,7 @@ pub fn redact_secrets_with_extra(input: &str, extra_secrets: &[&str]) -> String 
             .copied()
             .filter(|s| s.len() >= 8)
             .collect();
-        sorted.sort_by(|a, b| b.len().cmp(&a.len()));
+        sorted.sort_by_key(|a| std::cmp::Reverse(a.len()));
         sorted.dedup();
         for secret in sorted {
             if out.contains(secret) {

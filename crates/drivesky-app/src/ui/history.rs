@@ -194,11 +194,10 @@ fn render_tasks_split_view(
                         if ui.button(t.history_save_workflow).clicked() {
                             ctrl.save_workflow_from_task(&rec);
                         }
-                        if ui.button(t.history_copy_log).clicked() {
-                            if let Ok(json) = serde_json::to_string_pretty(&rec) {
+                        if ui.button(t.history_copy_log).clicked()
+                            && let Ok(json) = serde_json::to_string_pretty(&rec) {
                                 ctrl.copy_to_clipboard(&json);
                             }
-                        }
                     });
 
                     if let Some(ref ans) = rec.answer_text {

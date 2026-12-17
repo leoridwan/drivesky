@@ -131,7 +131,7 @@ pub fn show(ui: &mut Ui, ctrl: &mut AppController, t: &UiStrings, p: &Palette) {
                         ui.end_row();
 
                         let mut stats: Vec<_> = m.provider_stats.values().collect();
-                        stats.sort_by(|a, b| b.calls.cmp(&a.calls));
+                        stats.sort_by_key(|a| std::cmp::Reverse(a.calls));
                         for st in stats {
                             ui.label(&st.provider);
                             ui.label(format!("{}", st.calls));

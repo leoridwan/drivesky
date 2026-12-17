@@ -1,4 +1,4 @@
-﻿//! `drivesky-voice` — Hardware-truthful audio capture, DSP resampling & VAD with Noise Escape,
+//! `drivesky-voice` — Hardware-truthful audio capture, DSP resampling & VAD with Noise Escape,
 //! Bangladeshi Bengali (`bn-BD`) & Banglish speech intelligence, STT, and TTS.
 
 pub mod bangla;
@@ -222,10 +222,14 @@ mod tests {
 
         // Local-Only mode blocks cloud STT with speech audio, while silence returns early!
         let dir = std::env::temp_dir().join(format!("drivesky_stt_test_{}", capture::now_ms()));
-        let mut voice = VoiceConfig::default();
-        voice.stt_provider = "openai".into();
-        let mut privacy = PrivacyConfig::default();
-        privacy.local_only_mode = true;
+        let voice = VoiceConfig {
+            stt_provider: "openai".into(),
+            ..Default::default()
+        };
+        let privacy = PrivacyConfig {
+            local_only_mode: true,
+            ..Default::default()
+        };
         let client = SttClient::new(voice, privacy, SecretStore::new(&dir), BanglaNormalizer::new());
 
         // Pure silence -> skipped without error or network call

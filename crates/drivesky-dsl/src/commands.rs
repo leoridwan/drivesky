@@ -406,11 +406,10 @@ impl Command {
             Self::Open { target } => {
                 validate_open_target(target)?;
             }
-            Self::Draw(draw) => {
-                if draw.contains_secret_request() {
+            Self::Draw(draw)
+                if draw.contains_secret_request() => {
                     return Err(CommandError::PhishingSecretRequest);
                 }
-            }
             _ => {}
         }
         Ok(())

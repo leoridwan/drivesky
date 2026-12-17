@@ -226,14 +226,13 @@ impl MockBackend {
                         app_name
                     )
                 })?;
-            if let Some(expected_st) = start_time {
-                if win.process_start_time != expected_st {
+            if let Some(expected_st) = start_time
+                && win.process_start_time != expected_st {
                     bail!(
                         "PrivateApp target '{}' PID {expected_pid} was recycled (start_time mismatch; fail-closed).",
                         app_name
                     );
                 }
-            }
             if is_windows_terminal(&win) {
                 bail!("Windows Terminal cannot be targeted in Private App mode.");
             }
@@ -407,11 +406,10 @@ impl OsBackend for MockBackend {
                 state.cursor = Some((*x2, *y2));
             }
             OsAction::ElType { element_index, .. } => {
-                if let Some(el) = state.ax_elements.iter().find(|e| e.index == *element_index) {
-                    if el.is_password {
+                if let Some(el) = state.ax_elements.iter().find(|e| e.index == *element_index)
+                    && el.is_password {
                         bail!("Refused to type into password element #{element_index} (fail-closed).");
                     }
-                }
             }
             OsAction::OpenTarget { target } => {
                 if target.trim().is_empty() {

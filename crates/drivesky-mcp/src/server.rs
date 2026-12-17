@@ -372,8 +372,8 @@ impl DriveSkyMcpServer {
         let allow_insecure = self.bridge.allow_insecure_remote_http();
         if let Some(urls) = args.get("egress_urls").and_then(Value::as_array) {
             for item in urls {
-                if let Some(raw_url) = item.as_str() {
-                    if let Err(err) =
+                if let Some(raw_url) = item.as_str()
+                    && let Err(err) =
                         DriveSkyConfig::validate_endpoint_url(raw_url, allow_insecure, local_only)
                     {
                         return McpToolResult::error(format!(
@@ -381,15 +381,14 @@ impl DriveSkyMcpServer {
                             redact_secrets(&err.to_string())
                         ));
                     }
-                }
             }
         }
         // Also scan inline http:// / https:// URLs in request when Local-Only mode is active.
         if local_only {
             for tok in request.split_whitespace() {
                 let cleaned = tok.trim_matches(|c: char| matches!(c, '"' | '\'' | '(' | ')' | ',' | ';'));
-                if cleaned.starts_with("http://") || cleaned.starts_with("https://") {
-                    if let Err(err) =
+                if (cleaned.starts_with("http://") || cleaned.starts_with("https://"))
+                    && let Err(err) =
                         DriveSkyConfig::validate_endpoint_url(cleaned, allow_insecure, true)
                     {
                         return McpToolResult::error(format!(
@@ -397,7 +396,6 @@ impl DriveSkyMcpServer {
                             redact_secrets(&err.to_string())
                         ));
                     }
-                }
             }
         }
 
@@ -771,11 +769,10 @@ async fn handle_http_connection(
                 "content-length" => {
                     content_length = val.parse::<usize>().unwrap_or(0);
                 }
-                "mcp-session-id" => {
-                    if !val.is_empty() && val.len() <= 128 {
+                "mcp-session-id"
+                    if !val.is_empty() && val.len() <= 128 => {
                         session_id = Some(val.to_string());
                     }
-                }
                 _ => {}
             }
         }

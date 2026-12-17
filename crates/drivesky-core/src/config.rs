@@ -7,7 +7,7 @@ use url::Url;
 
 use crate::types::{CaptureScope, OperatingMode, ProviderKind, UiLanguage, VoiceMode};
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct DriveSkyConfig {
     pub general: GeneralConfig,
@@ -18,21 +18,6 @@ pub struct DriveSkyConfig {
     pub shortcuts: ShortcutsConfig,
     pub mcp: McpConfig,
     pub learning: LearningConfig,
-}
-
-impl Default for DriveSkyConfig {
-    fn default() -> Self {
-        Self {
-            general: GeneralConfig::default(),
-            models: ModelsConfig::default(),
-            voice: VoiceConfig::default(),
-            safety: SafetyConfig::default(),
-            privacy: PrivacyConfig::default(),
-            shortcuts: ShortcutsConfig::default(),
-            mcp: McpConfig::default(),
-            learning: LearningConfig::default(),
-        }
-    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

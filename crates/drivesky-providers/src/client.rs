@@ -205,11 +205,10 @@ impl ProviderClient {
 
         let mut saw_reasoning = false;
         while let Ok(chunk) = rx.try_recv() {
-            if let StreamChunk::ReasoningDelta(r) = chunk {
-                if !r.trim().is_empty() {
+            if let StreamChunk::ReasoningDelta(r) = chunk
+                && !r.trim().is_empty() {
                     saw_reasoning = true;
                 }
-            }
         }
 
         match res {
@@ -454,18 +453,17 @@ impl ProviderClient {
                     if let Ok(ev) = serde_json::from_str::<Value>(&data) {
                         let ev_type = ev.get("type").and_then(Value::as_str).unwrap_or("");
                         if ev_type == "response.output_text.delta" {
-                            if let Some(delta) = ev.get("delta").and_then(Value::as_str) {
-                                if !delta.is_empty() {
+                            if let Some(delta) = ev.get("delta").and_then(Value::as_str)
+                                && !delta.is_empty() {
                                     if ttft_ms == 0 {
                                         ttft_ms = start.elapsed().as_millis() as u64;
                                     }
                                     full_text.push_str(delta);
                                     send_chunk(&stream_tx, StreamChunk::TextDelta(delta.to_string()));
                                 }
-                            }
                         } else if ev_type == "response.reasoning_summary_text.delta" {
-                            if let Some(delta) = ev.get("delta").and_then(Value::as_str) {
-                                if !delta.is_empty() {
+                            if let Some(delta) = ev.get("delta").and_then(Value::as_str)
+                                && !delta.is_empty() {
                                     if ttft_ms == 0 {
                                         ttft_ms = start.elapsed().as_millis() as u64;
                                     }
@@ -474,9 +472,8 @@ impl ProviderClient {
                                         StreamChunk::ReasoningDelta(delta.to_string()),
                                     );
                                 }
-                            }
-                        } else if ev_type == "response.completed" {
-                            if let Some(usage) = ev.pointer("/response/usage") {
+                        } else if ev_type == "response.completed"
+                            && let Some(usage) = ev.pointer("/response/usage") {
                                 tokens_in = usage
                                     .get("input_tokens")
                                     .and_then(Value::as_u64)
@@ -486,7 +483,6 @@ impl ProviderClient {
                                     .and_then(Value::as_u64)
                                     .unwrap_or(tokens_out);
                             }
-                        }
                     }
                 }
             }
@@ -636,8 +632,7 @@ impl ProviderClient {
                                         delta.get("type").and_then(Value::as_str).unwrap_or("");
                                     if dtype == "text_delta" {
                                         if let Some(txt) = delta.get("text").and_then(Value::as_str)
-                                        {
-                                            if !txt.is_empty() {
+                                            && !txt.is_empty() {
                                                 if ttft_ms == 0 {
                                                     ttft_ms = start.elapsed().as_millis() as u64;
                                                 }
@@ -647,12 +642,10 @@ impl ProviderClient {
                                                     StreamChunk::TextDelta(txt.to_string()),
                                                 );
                                             }
-                                        }
-                                    } else if dtype == "thinking_delta" {
-                                        if let Some(th) =
+                                    } else if dtype == "thinking_delta"
+                                        && let Some(th) =
                                             delta.get("thinking").and_then(Value::as_str)
-                                        {
-                                            if !th.is_empty() {
+                                            && !th.is_empty() {
                                                 if ttft_ms == 0 {
                                                     ttft_ms = start.elapsed().as_millis() as u64;
                                                 }
@@ -661,8 +654,6 @@ impl ProviderClient {
                                                     StreamChunk::ReasoningDelta(th.to_string()),
                                                 );
                                             }
-                                        }
-                                    }
                                 }
                             }
                             "message_delta" => {
@@ -835,8 +826,8 @@ impl ProviderClient {
                     if let Some(c_parts) = cand.pointer("/content/parts").and_then(Value::as_array)
                     {
                         for p in c_parts {
-                            if let Some(txt) = p.get("text").and_then(Value::as_str) {
-                                if !txt.is_empty() {
+                            if let Some(txt) = p.get("text").and_then(Value::as_str)
+                                && !txt.is_empty() {
                                     if ttft_ms == 0 {
                                         ttft_ms = start.elapsed().as_millis() as u64;
                                     }
@@ -853,7 +844,6 @@ impl ProviderClient {
                                         );
                                     }
                                 }
-                            }
                         }
                     }
                 }
@@ -1089,13 +1079,12 @@ impl ProviderClient {
         if matches!(provider, ProviderKind::OpenAi | ProviderKind::OpenRouter) {
             payload["stream_options"] = json!({ "include_usage": true });
         }
-        if let Some(Value::Object(extra_map)) = extra_fields {
-            if let Some(obj) = payload.as_object_mut() {
+        if let Some(Value::Object(extra_map)) = extra_fields
+            && let Some(obj) = payload.as_object_mut() {
                 for (k, v) in extra_map {
                     obj.insert(k, v);
                 }
             }
-        }
 
         let mut req_builder = client.post(url).json(&payload);
         if let Some(key) = api_key.filter(|k| !k.trim().is_empty()) {
@@ -1153,11 +1142,9 @@ impl ProviderClient {
                             .get("choices")
                             .and_then(Value::as_array)
                             .and_then(|arr| arr.first())
-                        {
-                            if let Some(delta) = choice.get("delta") {
+                            && let Some(delta) = choice.get("delta") {
                                 if let Some(content) = delta.get("content").and_then(Value::as_str)
-                                {
-                                    if !content.is_empty() {
+                                    && !content.is_empty() {
                                         if ttft_ms == 0 {
                                             ttft_ms = start.elapsed().as_millis() as u64;
                                         }
@@ -1167,13 +1154,11 @@ impl ProviderClient {
                                             StreamChunk::TextDelta(content.to_string()),
                                         );
                                     }
-                                }
                                 if let Some(reasoning) = delta
                                     .get("reasoning_content")
                                     .or_else(|| delta.get("reasoning"))
                                     .and_then(Value::as_str)
-                                {
-                                    if !reasoning.is_empty() {
+                                    && !reasoning.is_empty() {
                                         if ttft_ms == 0 {
                                             ttft_ms = start.elapsed().as_millis() as u64;
                                         }
@@ -1182,9 +1167,7 @@ impl ProviderClient {
                                             StreamChunk::ReasoningDelta(reasoning.to_string()),
                                         );
                                     }
-                                }
                             }
-                        }
 
                         if let Some(usage) = val.get("usage") {
                             tokens_in = usage
@@ -1206,19 +1189,17 @@ impl ProviderClient {
                 .map_err(|e| ProviderError::Transport(scrub_error(&e.to_string())))?;
             if let Ok(val) = serde_json::from_str::<Value>(&body) {
                 if let Some(msg) = val.pointer("/choices/0/message") {
-                    if let Some(content) = msg.get("content").and_then(Value::as_str) {
-                        if !content.is_empty() {
+                    if let Some(content) = msg.get("content").and_then(Value::as_str)
+                        && !content.is_empty() {
                             ttft_ms = start.elapsed().as_millis() as u64;
                             full_text.push_str(content);
                             send_chunk(&stream_tx, StreamChunk::TextDelta(content.to_string()));
                         }
-                    }
                     if let Some(reasoning) = msg
                         .get("reasoning_content")
                         .or_else(|| msg.get("reasoning"))
                         .and_then(Value::as_str)
-                    {
-                        if !reasoning.is_empty() {
+                        && !reasoning.is_empty() {
                             if ttft_ms == 0 {
                                 ttft_ms = start.elapsed().as_millis() as u64;
                             }
@@ -1227,7 +1208,6 @@ impl ProviderClient {
                                 StreamChunk::ReasoningDelta(reasoning.to_string()),
                             );
                         }
-                    }
                 }
                 if let Some(usage) = val.get("usage") {
                     tokens_in = usage.get("prompt_tokens").and_then(Value::as_u64).unwrap_or(0);
@@ -1750,8 +1730,8 @@ mod tests {
                             Ok(Ok(n)) => n,
                         };
                         raw.extend_from_slice(&buf[..n]);
-                        if expected_total.is_none() {
-                            if let Some(hdr_end) = raw.windows(4).position(|w| w == b"\r\n\r\n") {
+                        if expected_total.is_none()
+                            && let Some(hdr_end) = raw.windows(4).position(|w| w == b"\r\n\r\n") {
                                 let body_start = hdr_end + 4;
                                 let hdr_text = String::from_utf8_lossy(&raw[..hdr_end]);
                                 let content_len = hdr_text
@@ -1767,12 +1747,10 @@ mod tests {
                                     .unwrap_or(0);
                                 expected_total = Some(body_start + content_len);
                             }
-                        }
-                        if let Some(total) = expected_total {
-                            if raw.len() >= total {
+                        if let Some(total) = expected_total
+                            && raw.len() >= total {
                                 break;
                             }
-                        }
                     }
                     let req_str = String::from_utf8_lossy(&raw).to_string();
                     let call_idx = c.fetch_add(1, std::sync::atomic::Ordering::SeqCst);

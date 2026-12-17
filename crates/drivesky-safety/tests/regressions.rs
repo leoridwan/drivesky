@@ -56,8 +56,10 @@ fn regression_298_1028_self_spawning_agent_denied_when_checks_off() {
         );
 
         // Must remain DENIED even when confirmations_enabled == false!
-        let mut cfg = SafetyConfig::default();
-        cfg.confirmations_enabled = false;
+        let cfg = SafetyConfig {
+            confirmations_enabled: false,
+            ..Default::default()
+        };
         let mut gate = SafetyGate::new(cfg);
         assert!(
             gate.evaluate(&SafetyAction::Shell {

@@ -49,18 +49,19 @@ $Rtf = "{\rtf1\ansi\deff0{\fonttbl{\f0 Tahoma;}}\f0\fs16 " + $Escaped + "}"
 $LicenseRtf = Join-Path $OutDir "LICENSE.rtf"
 [System.IO.File]::WriteAllText($LicenseRtf, $Rtf, [System.Text.Encoding]::ASCII)
 
-# Resolve WiX v5 CLI
-$WixExe = (Get-Command wix -ErrorAction SilentlyContinue).Source
-if (-not $WixExe) {
-    $LocalWix = Join-Path $WixToolDir "wix.exe"
-    if (-not (Test-Path $LocalWix)) {
-        Write-Host "Installing WiX Toolset 5.0.2 locally..."
-        dotnet tool install --tool-path $WixToolDir wix --version 5.0.2
-    }
-    $WixExe = $LocalWix
+# Always use pinned WiX v5.0.2 locally so it matches WixToolset.UI.wixext/5.0.2
+$LocalWix = Join-Path $WixToolDir "wix.exe"
+if (-not (Test-Path $LocalWix)) {
+    Write-Host "Installing pinned WiX Toolset 5.0.2 locally..."
+    dotnet tool install --tool-path $WixToolDir wix --version 5.0.2
+    if ($LASTEXITCODE -ne 0) { throw "dotnet tool install wix failed with exit code $LASTEXITCODE" }
 }
+$WixExe = $LocalWix
 
-& $WixExe extension add -g WixToolset.UI.wixext/5.0.2 2>$null | Out-Null
+$prevPref = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+& $WixExe extension add -g WixToolset.UI.wixext/5.0.2 | Out-Null
+$ErrorActionPreference = $prevPref
 
 $MsiPath = Join-Path $OutDir "DriveSky-$Version-x64.msi"
 Write-Host "Building MSI: $MsiPath"

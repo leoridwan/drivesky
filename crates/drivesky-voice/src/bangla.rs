@@ -196,7 +196,7 @@ impl BanglaNormalizer {
         }
         // Apply user rules longest-first so user overrides take precedence.
         let mut user_sorted = self.user_rules.clone();
-        user_sorted.sort_by(|a, b| b.from.len().cmp(&a.from.len()));
+        user_sorted.sort_by_key(|a| std::cmp::Reverse(a.from.len()));
         for rule in &user_sorted {
             out = apply_rule(&out, rule);
         }
@@ -380,11 +380,10 @@ pub fn is_stop_phrase(text: &str) -> bool {
         "প্লিজ ",
         "একটু ",
     ] {
-        if let Some(rest) = lower.strip_prefix(prefix) {
-            if EXACT_STOPS.contains(&rest.trim()) {
+        if let Some(rest) = lower.strip_prefix(prefix)
+            && EXACT_STOPS.contains(&rest.trim()) {
                 return true;
             }
-        }
     }
 
     false
@@ -534,11 +533,10 @@ pub fn extract_bangla_open_app(text: &str) -> Option<String> {
 
 fn strip_prefix_ci<'a>(text: &'a str, prefix: &str) -> Option<&'a str> {
     if prefix.is_ascii() {
-        if text.len() >= prefix.len() && text.is_char_boundary(prefix.len()) {
-            if text[..prefix.len()].eq_ignore_ascii_case(prefix) {
+        if text.len() >= prefix.len() && text.is_char_boundary(prefix.len())
+            && text[..prefix.len()].eq_ignore_ascii_case(prefix) {
                 return Some(&text[prefix.len()..]);
             }
-        }
         None
     } else {
         text.strip_prefix(prefix)
